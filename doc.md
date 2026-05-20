@@ -1,0 +1,1 @@
+human pshycology, sales, money management 
