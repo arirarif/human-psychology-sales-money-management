@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning Plan — Psychology · Sales · Money</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  :root {
+    --bg: #f8f7f4;
+    --panel: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #6b6b6b;
+    --line: #e8e6e0;
+    --accent: #2c5f3d;
+    --accent-soft: #d9e8de;
+    --done: #4a8060;
+    --done-bg: #eaf3ee;
+    --psy: #4a6b8a;
+    --sal: #8a5a3c;
+    --mny: #5a8a4a;
+    --jrn: #7a5a8a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    height: 100vh;
+  }
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+    padding: 20px 18px;
+  }
+  .sidebar h1 {
+    font-size: 18px;
+    margin: 0 0 4px 0;
+    letter-spacing: -0.01em;
+  }
+  .sidebar .tagline {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 16px;
+  }
+  .progress-box {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+  }
+  .progress-box .num {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--accent);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .progress-bar {
+    background: #fff;
+    border-radius: 999px;
+    height: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.05);
+  }
+  .progress-bar > div {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+  .search {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    background: #fafaf8;
+  }
+  .search:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+  }
+  .tree {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .tree li {
+    padding: 0;
+    margin: 0;
+  }
+  .group-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 4px;
+    cursor: pointer;
+    user-select: none;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ink);
+    margin-top: 8px;
+  }
+  .group-head .chevron {
+    width: 12px;
+    color: var(--muted);
+    transition: transform 0.15s;
+    display: inline-block;
+  }
+  .group-head.collapsed .chevron { transform: rotate(-90deg); }
+  .group-head .mini-progress {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .topic-psy .group-head { color: var(--psy); }
+  .topic-sal .group-head { color: var(--sal); }
+  .topic-mny .group-head { color: var(--mny); }
+  .topic-jrn .group-head { color: var(--jrn); }
+  .group-children {
+    margin-left: 14px;
+    border-left: 1px dashed var(--line);
+    padding-left: 10px;
+  }
+  .group-children.hidden { display: none; }
+  .subgroup-head {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    padding: 4px 4px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .subgroup-head .chevron {
+    width: 10px;
+    transition: transform 0.15s;
+    display: inline-block;
+  }
+  .subgroup-head.collapsed .chevron { transform: rotate(-90deg); }
+  .file-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 6px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .file-row:hover { background: var(--bg); }
+  .file-row.active { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+  .file-row.done { color: var(--muted); }
+  .file-row.done .file-name { text-decoration: line-through; text-decoration-color: rgba(0,0,0,0.2); }
+  .file-row input[type="checkbox"] {
+    margin: 0;
+    cursor: pointer;
+    accent-color: var(--done);
+  }
+  .file-name { flex: 1; }
+  /* MAIN */
+  .main {
+    overflow-y: auto;
+    padding: 32px 48px 80px;
+    max-width: 100%;
+  }
+  .breadcrumb {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  .breadcrumb span { color: var(--ink); font-weight: 500; }
+  .meta-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .mark-btn {
+    margin-left: auto;
+    padding: 6px 14px;
+    border: 1px solid var(--accent);
+    background: #fff;
+    color: var(--accent);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .mark-btn:hover { background: var(--accent-soft); }
+  .mark-btn.done { background: var(--done-bg); color: var(--done); border-color: var(--done); }
+  .content {
+    max-width: 760px;
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  .content h1 { font-size: 32px; margin-top: 0; letter-spacing: -0.02em; }
+  .content h2 { font-size: 22px; margin-top: 36px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .content h3 { font-size: 18px; margin-top: 28px; }
+  .content p, .content li { line-height: 1.75; }
+  .content code {
+    background: #f0eee8;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 0.9em;
+    font-family: "SF Mono", Monaco, Menlo, monospace;
+  }
+  .content pre {
+    background: #2b2b2b;
+    color: #f5f2ed;
+    padding: 14px 16px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .content pre code { background: none; padding: 0; color: inherit; }
+  .content blockquote {
+    border-left: 3px solid var(--accent);
+    padding: 4px 18px;
+    margin: 20px 0;
+    color: var(--muted);
+    background: var(--accent-soft);
+    border-radius: 0 6px 6px 0;
+  }
+  .content table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 18px 0;
+    font-family: -apple-system, sans-serif;
+    font-size: 14px;
+  }
+  .content th, .content td {
+    border: 1px solid var(--line);
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .content th { background: var(--bg); font-weight: 600; }
+  .content a { color: var(--accent); text-decoration: underline; text-decoration-color: rgba(44,95,61,0.3); }
+  .content a:hover { text-decoration-color: var(--accent); }
+  .content hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+  .content ul li input[type="checkbox"] {
+    accent-color: var(--done);
+    margin-right: 8px;
+  }
+
+  /* Welcome state */
+  .welcome {
+    max-width: 760px;
+    padding: 24px 0;
+  }
+  .welcome h1 { font-size: 36px; margin-bottom: 12px; }
+  .welcome .sub { color: var(--muted); font-size: 18px; margin-bottom: 28px; font-family: Georgia, serif; }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .stat .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat .value { font-size: 26px; font-weight: 600; margin-top: 4px; }
+  .stat .small { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .topic-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .topic-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px;
+    border-top: 4px solid var(--accent);
+  }
+  .topic-card.psy { border-top-color: var(--psy); }
+  .topic-card.sal { border-top-color: var(--sal); }
+  .topic-card.mny { border-top-color: var(--mny); }
+  .topic-card h3 { margin: 0 0 6px 0; font-size: 16px; }
+  .topic-card .pct { font-size: 28px; font-weight: 600; margin: 8px 0 4px; }
+  .topic-card .stages { display: flex; gap: 4px; margin-top: 12px; font-size: 11px; color: var(--muted); }
+  .stage-pill {
+    flex: 1;
+    background: var(--bg);
+    padding: 4px 6px;
+    border-radius: 4px;
+    text-align: center;
+  }
+  .stage-pill.done { background: var(--done-bg); color: var(--done); font-weight: 600; }
+  .start-cta {
+    background: var(--accent);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 6px;
+    border: 0;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .start-cta:hover { background: #224830; }
+
+  /* Mobile */
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 85%;
+      max-width: 340px;
+      transform: translateX(-100%);
+      transition: transform 0.25s;
+      z-index: 50;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .menu-btn {
+      position: fixed;
+      top: 12px; left: 12px;
+      z-index: 60;
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .main { padding: 56px 20px 60px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .topic-cards { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 801px) {
+    .menu-btn { display: none; }
+  }
+
+  .file-meta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .reset-btn {
+    margin-top: 18px;
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    padding: 6px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 11px;
+    width: 100%;
+  }
+  .reset-btn:hover { color: #a33; border-color: #c99; }
+</style>
+</head>
+<body>
+<button class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰ Menu</button>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>Learning Plan</h1>
+    <div class="tagline">Psychology · Sales · Money — 24 months</div>
+    <div class="progress-box">
+      <div class="num"><span>Overall progress</span><span id="overall-pct">0%</span></div>
+      <div class="progress-bar"><div id="overall-bar" style="width:0%"></div></div>
+      <div class="num" style="margin-top:6px; font-size:11px; font-weight:400;"><span id="overall-count">0 of 0 files complete</span></div>
+    </div>
+    <input class="search" type="search" id="search" placeholder="Search files...">
+    <ul class="tree" id="tree"></ul>
+    <button class="reset-btn" onclick="resetProgress()">Reset all progress</button>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+// FILES_PLACEHOLDER
+const FILES = __FILES_JSON__;
+
+// === STATE ===
+const STORAGE_KEY = "learning_plan_v1";
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"done":{},"last":null}');
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+// === TREE BUILDER ===
+function buildTree() {
+  const tree = {};
+  Object.keys(FILES).sort().forEach(path => {
+    const parts = path.split('/');
+    let node = tree;
+    for (let i = 0; i < parts.length - 1; i++) {
+      const part = parts[i];
+      if (!node[part]) node[part] = { __children: {} };
+      node = node[part].__children;
+    }
+    node[parts[parts.length - 1]] = { __file: path };
+  });
+  return tree;
+}
+
+const topicColors = {
+  '01_Human-Psychology': 'psy',
+  '02_Sales': 'sal',
+  '03_Money-Management': 'mny',
+  '99_Journal': 'jrn'
+};
+
+function prettyName(s) {
+  return s.replace(/\.md$/, '').replace(/^\d+_/, '').replace(/-/g, ' ').replace(/_/g, ' ');
+}
+
+function renderTree() {
+  const tree = buildTree();
+  const ul = document.getElementById('tree');
+  ul.innerHTML = '';
+
+  // Root-level files first (00_README, 00_Weekly-Schedule)
+  Object.keys(tree).filter(k => tree[k].__file).forEach(k => {
+    ul.appendChild(makeFileRow(tree[k].__file, k));
+  });
+
+  // Then groups
+  Object.keys(tree).filter(k => !tree[k].__file).forEach(groupKey => {
+    const li = document.createElement('li');
+    li.className = 'topic-' + (topicColors[groupKey] || 'def');
+    const head = document.createElement('div');
+    head.className = 'group-head';
+    head.innerHTML = `<span class="chevron">▾</span><span>${prettyName(groupKey)}</span><span class="mini-progress" id="prog-${groupKey}"></span>`;
+    head.onclick = () => {
+      head.classList.toggle('collapsed');
+      head.nextSibling.classList.toggle('hidden');
+    };
+    li.appendChild(head);
+    const childrenWrap = document.createElement('div');
+    childrenWrap.className = 'group-children';
+    const childNode = tree[groupKey].__children;
+    Object.keys(childNode).forEach(childKey => {
+      if (childNode[childKey].__file) {
+        childrenWrap.appendChild(makeFileRow(childNode[childKey].__file, childKey));
+      } else {
+        const subWrap = document.createElement('div');
+        const subHead = document.createElement('div');
+        subHead.className = 'subgroup-head';
+        subHead.innerHTML = `<span class="chevron">▾</span><span>${prettyName(childKey)}</span><span class="mini-progress" id="prog-${groupKey}-${childKey}"></span>`;
+        subHead.onclick = () => {
+          subHead.classList.toggle('collapsed');
+          subHead.nextSibling.classList.toggle('hidden');
+        };
+        subWrap.appendChild(subHead);
+        const subChildren = document.createElement('div');
+        subChildren.className = 'group-children';
+        Object.keys(childNode[childKey].__children).forEach(fileKey => {
+          subChildren.appendChild(makeFileRow(childNode[childKey].__children[fileKey].__file, fileKey));
+        });
+        subWrap.appendChild(subChildren);
+        childrenWrap.appendChild(subWrap);
+      }
+    });
+    li.appendChild(childrenWrap);
+    ul.appendChild(li);
+  });
+
+  updateAllProgress();
+}
+
+function makeFileRow(filePath, label) {
+  const row = document.createElement('div');
+  row.className = 'file-row';
+  row.dataset.path = filePath;
+  if (state.done[filePath]) row.classList.add('done');
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.checked = !!state.done[filePath];
+  cb.onclick = (e) => {
+    e.stopPropagation();
+    state.done[filePath] = cb.checked;
+    saveState();
+    row.classList.toggle('done', cb.checked);
+    updateAllProgress();
+  };
+  row.appendChild(cb);
+  const name = document.createElement('span');
+  name.className = 'file-name';
+  name.textContent = prettyName(label);
+  row.appendChild(name);
+  row.onclick = () => openFile(filePath);
+  return row;
+}
+
+function openFile(path) {
+  state.last = path;
+  saveState();
+  document.querySelectorAll('.file-row').forEach(r => r.classList.toggle('active', r.dataset.path === path));
+  const md = FILES[path];
+  const html = marked.parse(md);
+  const words = md.split(/\s+/).length;
+  const minutes = Math.max(1, Math.round(words / 220));
+  const isDone = !!state.done[path];
+  const crumb = path.split('/').map(p => prettyName(p)).join(' › ');
+  document.getElementById('main').innerHTML = `
+    <div class="breadcrumb"><span>${crumb}</span></div>
+    <div class="meta-bar">
+      <span class="file-meta">📖 ${words} words · ~${minutes} min read</span>
+      <span class="file-meta">📄 ${path}</span>
+      <button class="mark-btn ${isDone ? 'done' : ''}" id="mark-btn">${isDone ? '✓ Marked complete' : 'Mark as complete'}</button>
+    </div>
+    <div class="content">${html}</div>
+  `;
+  document.getElementById('mark-btn').onclick = () => {
+    state.done[path] = !state.done[path];
+    saveState();
+    openFile(path);
+    renderTree();
+  };
+  document.getElementById('main').scrollTop = 0;
+  if (window.innerWidth <= 800) document.querySelector('.sidebar').classList.remove('open');
+}
+
+function updateAllProgress() {
+  const total = Object.keys(FILES).length;
+  const done = Object.values(state.done).filter(Boolean).length;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('overall-bar').style.width = pct + '%';
+  document.getElementById('overall-pct').textContent = pct + '%';
+  document.getElementById('overall-count').textContent = `${done} of ${total} files complete`;
+
+  // group / subgroup progress
+  const groups = {};
+  Object.keys(FILES).forEach(path => {
+    const parts = path.split('/');
+    if (parts.length < 2) return;
+    const g = parts[0];
+    if (!groups[g]) groups[g] = { total: 0, done: 0, subs: {} };
+    groups[g].total++;
+    if (state.done[path]) groups[g].done++;
+    if (parts.length >= 3) {
+      const sg = parts[1];
+      if (!groups[g].subs[sg]) groups[g].subs[sg] = { total: 0, done: 0 };
+      groups[g].subs[sg].total++;
+      if (state.done[path]) groups[g].subs[sg].done++;
+    }
+  });
+  Object.entries(groups).forEach(([g, d]) => {
+    const el = document.getElementById('prog-' + g);
+    if (el) el.textContent = `${d.done}/${d.total}`;
+    Object.entries(d.subs).forEach(([sg, sd]) => {
+      const sel = document.getElementById(`prog-${g}-${sg}`);
+      if (sel) sel.textContent = `${sd.done}/${sd.total}`;
+    });
+  });
+  if (document.querySelector('.welcome')) renderWelcome();
+}
+
+function renderWelcome() {
+  const total = Object.keys(FILES).length;
+  const done = Object.values(state.done).filter(Boolean).length;
+  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+  const topicMap = {
+    '01_Human-Psychology': { name: 'Human Psychology', cls: 'psy' },
+    '02_Sales': { name: 'Sales', cls: 'sal' },
+    '03_Money-Management': { name: 'Money Management', cls: 'mny' }
+  };
+
+  const topicCards = Object.entries(topicMap).map(([key, info]) => {
+    const files = Object.keys(FILES).filter(p => p.startsWith(key + '/'));
+    const t = files.length;
+    const d = files.filter(p => state.done[p]).length;
+    const tpct = t === 0 ? 0 : Math.round((d / t) * 100);
+    const stageDone = (stage) => {
+      const sf = files.filter(p => p.startsWith(`${key}/${stage}/`));
+      const sd = sf.filter(p => state.done[p]).length;
+      return sf.length > 0 && sd === sf.length;
+    };
+    return `
+      <div class="topic-card ${info.cls}">
+        <h3>${info.name}</h3>
+        <div class="pct">${tpct}%</div>
+        <div class="file-meta">${d} of ${t} files</div>
+        <div class="stages">
+          <div class="stage-pill ${stageDone('01_Beginner') ? 'done' : ''}">Beginner</div>
+          <div class="stage-pill ${stageDone('02_Intermediate') ? 'done' : ''}">Intermediate</div>
+          <div class="stage-pill ${stageDone('03_Advanced') ? 'done' : ''}">Advanced</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('main').innerHTML = `
+    <div class="welcome">
+      <h1>Your 24-Month Learning Plan</h1>
+      <div class="sub">Human Psychology · Sales · Money Management</div>
+      <div class="stats-grid">
+        <div class="stat"><div class="label">Overall</div><div class="value">${pct}%</div><div class="small">${done} of ${total} files complete</div></div>
+        <div class="stat"><div class="label">Topics</div><div class="value">3</div><div class="small">Each with 3 stages</div></div>
+        <div class="stat"><div class="label">Stages</div><div class="value">9</div><div class="small">Beginner → Advanced</div></div>
+        <div class="stat"><div class="label">Total files</div><div class="value">${total}</div><div class="small">Including journal templates</div></div>
+      </div>
+      <div class="topic-cards">${topicCards}</div>
+      <button class="start-cta" onclick="openFile('00_README.md')">${state.last ? 'Continue where you left off →' : 'Start with the README →'}</button>
+      ${state.last && state.last !== '00_README.md' ? `<button class="start-cta" style="background:var(--panel);color:var(--accent);border:1px solid var(--accent);margin-left:8px;" onclick="openFile('${state.last}')">Resume: ${prettyName(state.last.split('/').pop())} →</button>` : ''}
+      <div style="margin-top:32px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:14px;color:var(--muted);">
+        <strong style="color:var(--ink);">How this works:</strong> click any file in the sidebar to read it. Check the box next to a file to mark it complete — your progress is saved automatically in your browser. Use the search box to find anything quickly. Start with the <strong>README</strong>, then the <strong>Weekly Schedule</strong>, then dive into Topic 1.
+      </div>
+    </div>
+  `;
+}
+
+function resetProgress() {
+  if (!confirm('Reset all progress? This cannot be undone.')) return;
+  state = { done: {}, last: null };
+  saveState();
+  renderTree();
+  renderWelcome();
+}
+
+// === SEARCH ===
+document.getElementById('search').oninput = (e) => {
+  const q = e.target.value.toLowerCase().trim();
+  document.querySelectorAll('.file-row').forEach(row => {
+    const path = row.dataset.path.toLowerCase();
+    const name = row.querySelector('.file-name').textContent.toLowerCase();
+    const match = !q || path.includes(q) || name.includes(q);
+    row.style.display = match ? '' : 'none';
+  });
+};
+
+// === INIT ===
+renderTree();
+if (state.last && FILES[state.last]) {
+  openFile(state.last);
+} else {
+  renderWelcome();
+}
+</script>
+</body>
+</html>
